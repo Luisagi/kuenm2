@@ -121,7 +121,6 @@ A SpatRaster or a list of SpatRasters, structured according to the input
 ``` r
 # Load packages
 library(terra)
-#> terra 1.9.50
 # Step 1: Organize variables for current projection
 ## Import current variables (used to fit models)
 var <- terra::rast(system.file("extdata", "Current_variables.tif",
@@ -147,27 +146,14 @@ out_dir_future <- file.path(tempdir(), "Future_raw2")
 organize_future_worldclim(input_dir = in_dir, output_dir = out_dir_future,
                           name_format = "bio_", static_variables = var$SoilType)
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |=========                                                             |  12%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |==========================                                            |  38%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |============================================                          |  62%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |=============================================================         |  88%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++++++++++++                                     | 25% ~00s          
+  |+++++++++++++++++++++++++                         | 50% ~00s          
+  |++++++++++++++++++++++++++++++++++++++            | 75% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Variables successfully organized in directory:
-#> /tmp/RtmpjzqES7/Future_raw2
+#> /tmp/Rtmp84YyR0/Future_raw2
 
 # Step 3: Prepare data to run multiple projections
 ## An example with maxnet models
@@ -178,7 +164,7 @@ data(fitted_model_maxnet, package = "kuenm2")
 pr <- prepare_projection(models = fitted_model_maxnet,
                          present_dir = out_dir_current,
                          future_dir = out_dir_future,
-                         future_period = "2041-2060",
+                         future_period = "2081-2100",
                          future_pscen = c("ssp126", "ssp585"),
                          future_gcm = c("ACCESS-CM2", "MIROC6"),
                          raster_pattern = ".tif*")
@@ -192,18 +178,12 @@ dir.create(out_dir, recursive = TRUE)
 p <- project_selected(models = fitted_model_maxnet, projection_data = pr,
                       out_dir = out_dir)
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |++++++++++                                        | 20% ~02s          
+  |++++++++++++++++++++                              | 40% ~01s          
+  |++++++++++++++++++++++++++++++                    | 60% ~01s          
+  |++++++++++++++++++++++++++++++++++++++++          | 80% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=02s  
 
 # Use import_results to import results:
 raster_p <- import_results(projection = p, consensus = "mean")

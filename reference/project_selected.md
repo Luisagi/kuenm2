@@ -16,7 +16,8 @@ project_selected(models, projection_data, out_dir, mask = NULL,
                  write_replicates = FALSE, extrapolation_type = "E",
                  var_to_restrict = NULL, type = NULL, overwrite = FALSE,
                  parallel = FALSE, ncores = NULL,
-                 progress_bar = TRUE, verbose = TRUE)
+                 progress_bar = TRUE, progress_type = "timer",
+                 use_lb = FALSE, verbose = TRUE)
 ```
 
 ## Arguments
@@ -83,9 +84,10 @@ project_selected(models, projection_data, out_dir, mask = NULL,
 
   (character) the format of prediction values. For `maxnet` models,
   valid options are `"raw"`, `"cumulative"`, `"logistic"`, and
-  `"cloglog"`. For `glm` models, valid options are `"response"` and
-  `"raw"`. If `NULL` (default), the function uses `"cloglog"` for
-  `maxnet` models and `"response"` for `glm` models.
+  `"cloglog"`. For `glm` models, valid options are `"cloglog"`,
+  `"response"`, `"raw"`, `"cumulative"`, and `"link"`. If `NULL`
+  (default), the function uses `"cloglog"` for both `maxnet` and `glm`
+  models.
 
 - overwrite:
 
@@ -107,6 +109,18 @@ project_selected(models, projection_data, out_dir, mask = NULL,
 
   (logical) whether to display a progress bar during processing. Default
   is TRUE.
+
+- progress_type:
+
+  (character) type of the progress bar. See
+  [`pbapply::pbtypes()`](https://peter.solymos.org/pbapply/reference/pboptions.html)
+  for available progress bar types depending on operating system.
+  Default is "timer".
+
+- use_lb:
+
+  (logical) whether to use load balancing when running in parallel.
+  Default is FALSE.
 
 - verbose:
 
@@ -152,27 +166,14 @@ out_dir_future <- file.path(tempdir(), "Future_raw_wc")
 organize_future_worldclim(input_dir = in_dir, output_dir = out_dir_future,
                           name_format = "bio_", static_variables = var$SoilType)
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |=========                                                             |  12%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |==========================                                            |  38%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |============================================                          |  62%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |=============================================================         |  88%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++++++++++++                                     | 25% ~00s          
+  |+++++++++++++++++++++++++                         | 50% ~00s          
+  |++++++++++++++++++++++++++++++++++++++            | 75% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Variables successfully organized in directory:
-#> /tmp/RtmpjzqES7/Future_raw_wc
+#> /tmp/Rtmp84YyR0/Future_raw_wc
 
 # Step 3: Prepare data to run multiple projections
 ## An example with maxnet models
@@ -197,16 +198,10 @@ dir.create(out_dir, recursive = TRUE)
 p <- project_selected(models = fitted_model_maxnet, projection_data = pr,
                       out_dir = out_dir)
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |++++++++++                                        | 20% ~04s          
+  |++++++++++++++++++++                              | 40% ~02s          
+  |++++++++++++++++++++++++++++++                    | 60% ~01s          
+  |++++++++++++++++++++++++++++++++++++++++          | 80% ~01s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=03s  
 ```

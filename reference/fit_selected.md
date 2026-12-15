@@ -10,7 +10,8 @@ fit_selected(calibration_results, replicate_method = "kfolds",
              n_replicates = 1, sample_proportion = 0.7, type = "cloglog",
              write_models = FALSE,
              file_name = NULL, parallel = FALSE, ncores = NULL,
-             progress_bar = TRUE, verbose = TRUE, seed = 1)
+             progress_bar = TRUE, progress_type = "timer",
+             use_lb = FALSE, verbose = TRUE, seed = 1)
 ```
 
 ## Arguments
@@ -45,8 +46,8 @@ fit_selected(calibration_results, replicate_method = "kfolds",
 
   (character) the format of prediction values for computing thresholds.
   For maxnet models, valid options are "raw", "cumulative", "logistic",
-  and "cloglog". For glm models, valid options are "cloglog", "response"
-  and "raw". Default is "cloglog".
+  and "cloglog". For glm models, valid options are "cloglog",
+  "response", "raw", "cumulative", and "link". Default is "cloglog".
 
 - write_models:
 
@@ -73,6 +74,18 @@ fit_selected(calibration_results, replicate_method = "kfolds",
 
   (logical) whether to display a progress bar during processing. Default
   is TRUE.
+
+- progress_type:
+
+  (character) type of the progress bar. See
+  [`pbapply::pbtypes()`](https://peter.solymos.org/pbapply/reference/pboptions.html)
+  for available progress bar types depending on operating system.
+  Default is "timer".
+
+- use_lb:
+
+  (logical) whether to use load balancing when running in parallel.
+  Default is FALSE.
 
 - verbose:
 
@@ -152,41 +165,24 @@ fm <- fit_selected(calibration_results = calib_results_maxnet,
                    n_replicates = 4)
 #> Fitting replicates...
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |=========                                                             |  12%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |==========================                                            |  38%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |============================================                          |  62%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |=============================================================         |  88%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++++++++++++                                     | 25% ~00s          
+  |+++++++++++++++++++++++++                         | 50% ~00s          
+  |++++++++++++++++++++++++++++++++++++++            | 75% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Fitting full models...
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 
 # Output the fitted models
 fm
 #> fitted_models object summary
 #> ============================
-#> Species: Myrcia hatschbachii 
+#> Species: Araucaria angustifolia 
 #> Algortihm: maxnet 
-#> Number of fitted models: 2 
+#> Number of fitted models: 1 
 #> Models fitted with 4 replicates
 
 # An example with GLMs
@@ -198,31 +194,23 @@ fm_glm <- fit_selected(calibration_results = calib_results_glm,
                        n_replicates = 5)
 #> Fitting replicates...
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |++++++++++                                        | 20% ~00s          
+  |++++++++++++++++++++                              | 40% ~00s          
+  |++++++++++++++++++++++++++++++                    | 60% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++          | 80% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Fitting full models...
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 
 # Output the fitted models
 fm_glm
 #> fitted_models object summary
 #> ============================
-#> Species: Myrcia hatschbachii 
+#> Species: Araucaria angustifolia 
 #> Algortihm: glm 
 #> Number of fitted models: 1 
 #> Models fitted with 5 replicates

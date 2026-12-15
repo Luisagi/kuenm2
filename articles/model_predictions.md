@@ -74,30 +74,36 @@ data("fitted_model_maxnet", package = "kuenm2")
 fitted_model_maxnet
 #> fitted_models object summary
 #> ============================
-#> Species: Myrcia hatschbachii 
+#> Species: Araucaria angustifolia 
 #> Algortihm: maxnet 
-#> Number of fitted models: 2 
+#> Number of fitted models: 1 
 #> Models fitted with 4 replicates
 ```
 
   
 
-To compare the results, let’s import a `fitted_models` object generated
+To compare the results, let’s obtain a `fitted_models` object generated
 using the GLM algorithm:
 
 ``` r
 
-# Import fitted_model_glm
-data("fitted_model_glm", package = "kuenm2")
+# Get calib_results_glm
+data(calib_results_glm, package = "kuenm2")
 
+# Fit models
+fitted_model_glm <- fit_selected(calibration_results = calib_results_glm,
+                                 n_replicates = 4)
+#> Fitting replicates...
+#> 
+#> Fitting full models...
 # Print fitted models
 fitted_model_glm
 #> fitted_models object summary
 #> ============================
-#> Species: Myrcia hatschbachii 
+#> Species: Araucaria angustifolia 
 #> Algortihm: glm 
 #> Number of fitted models: 1 
-#> Only full models fitted, no replicates
+#> Models fitted with 4 replicates
 ```
 
   
@@ -167,18 +173,20 @@ p_maxnet <- predict_selected(models = fitted_model_maxnet, new_variables = var,
 
   
 
-By default, the function computes consensus metrics (mean, median,
-range, and standard deviation) for each model across its replicates (if
-they were produced), as well as a general consensus across all models
-(if multiple were selected). In this case, the output is a `list`
-containing `SpatRasters` for predictions, the consensus for each model,
-and the general consensus:
+By default,
+[`predict_selected()`](https://marlonecobos.github.io/kuenm2/reference/predict_selected.md)
+computes consensus metrics (mean, median, range, and standard deviation)
+across replicates for each model (when replicates are present), as well
+as a general consensus across all replicates of all selected models (see
+details below). In this case, the output is a `list` containing
+`SpatRasters` for predictions, the consensus for each model, and the
+general consensus:
 
 ``` r
 
 # See objects in the output of predict_selected
 names(p_maxnet)
-#> [1] "Model_192"         "Model_219"         "General_consensus"
+#> [1] "Model_1"           "General_consensus"
 ```
 
   
@@ -199,8 +207,8 @@ each model:
 
 ``` r
 
-# Predictions for each replicate from model 192
-terra::plot(p_maxnet$Model_192$Replicates)
+# Predictions for each replicate from model 1
+terra::plot(p_maxnet$Model_1$Replicates)
 ```
 
 ![](model_predictions_files/figure-html/plot%20models%20maxnet-1.png)
@@ -208,8 +216,8 @@ terra::plot(p_maxnet$Model_192$Replicates)
 ``` r
 
 
-# Consensus across each replicate from model 192
-terra::plot(p_maxnet$Model_192$Model_consensus)
+# Consensus across each replicate from model 1
+terra::plot(p_maxnet$Model_1$Model_consensus)
 ```
 
 ![](model_predictions_files/figure-html/plot%20models%20maxnet-2.png)
@@ -226,12 +234,12 @@ p_glm <- predict_selected(models = fitted_model_glm,
                           progress_bar = FALSE)
 # See selected models that were predicted
 names(p_glm)
-#> [1] "Model_85"          "General_consensus"
+#> [1] "Model_1"           "General_consensus"
 
 # Compare general consensus (mean) between maxnet and glm
 par(mfrow = c(1, 2))  # Set grid to plot
 terra::plot(p_maxnet$General_consensus$mean, main = "Maxnet")
-terra::plot(p_glm$General_consensus, main = "GLM")
+terra::plot(p_glm$General_consensus$mean, main = "GLM")
 ```
 
 ![](model_predictions_files/figure-html/compare-1.png)
@@ -248,13 +256,13 @@ raster variables `var` to a `data.frame`:
 
 var_df <- as.data.frame(var)
 head(var_df)
-#>       bio_1    bio_7 bio_12   bio_15 SoilType
-#> 11 22.77717 18.12400   1180 48.03594       NA
-#> 12 22.76711 17.74400   1191 49.31194       10
-#> 13 22.68580 17.46575   1206 51.51922       10
-#> 14 22.50121 17.84525   1228 53.90265       10
-#> 15 22.07609 18.14125   1254 54.10397       10
-#> 16 21.88485 18.80800   1276 54.07279       10
+#>        bio_1    bio_7 bio_12   bio_15 SoilType
+#> 113 22.54865 14.10875    781 58.20645       NA
+#> 114 22.88480 13.79350    771 58.16463       17
+#> 115 22.61382 13.08625    711 57.74809       16
+#> 116 22.10115 12.75275    635 59.93526       16
+#> 117 21.67059 12.50475    588 61.06926       17
+#> 118 21.28764 11.98300    601 55.52884       17
 ```
 
   
@@ -276,40 +284,95 @@ objects with the predictions:
 
 ``` r
 
-# Results by replicate of the model 192
-head(p_df$Model_192$Replicates)
-#>   Replicate_1  Replicate_2  Replicate_3  Replicate_4
-#> 1 0.006521501 0.0006209852 0.0005883615 9.831561e-05
-#> 2 0.006446437 0.0005356316 0.0005713501 9.009486e-05
-#> 3 0.006233583 0.0003396879 0.0004975279 6.967025e-05
-#> 4 0.005797668 0.0001458500 0.0003605775 4.303576e-05
-#> 5 0.008513515 0.0002034105 0.0006532983 8.529550e-05
-#> 6 0.009240381 0.0001753492 0.0006784553 9.035171e-05
+# Results by replicate of the model 1
+head(p_df$Model_1$Replicates)
+#>   Replicate_1 Replicate_2 Replicate_3 Replicate_4
+#> 1          NA          NA          NA          NA
+#> 2 0.006076803  0.01208182  0.01587910  0.02228794
+#> 3 0.006363481  0.01266655  0.01693057  0.02574827
+#> 4 0.007793469  0.01425823  0.02162971  0.03460266
+#> 5 0.009971911  0.01696946  0.02803213  0.04568424
+#> 6 0.015637261  0.02669894  0.03887684  0.06434727
 
-# Consensus across replicates of the model 192
-head(p_df$Model_192$Model_consensus)
-#>         median       range        mean       stdev
-#> 1 0.0006046734 0.006423186 0.001957291 0.003052184
-#> 2 0.0005534909 0.006356342 0.001910878 0.003031621
-#> 3 0.0004186079 0.006163912 0.001785117 0.002970901
-#> 4 0.0002532137 0.005754632 0.001586783 0.002810372
-#> 5 0.0004283544 0.008428219 0.002363880 0.004107054
-#> 6 0.0004269022 0.009150029 0.002546134 0.004470371
+# Consensus across replicates of the model 1
+head(p_df$Model_1$Model_consensus)
+#>       median       mean       stdev      range
+#> 1         NA         NA          NA         NA
+#> 2 0.01398046 0.01408142 0.006798308 0.01621114
+#> 3 0.01479856 0.01542722 0.008135454 0.01938479
+#> 4 0.01794397 0.01957102 0.011505429 0.02680919
+#> 5 0.02250080 0.02516444 0.015569804 0.03571233
+#> 6 0.03278789 0.03639008 0.020915592 0.04871000
 
-# General consensus across all models
+# General consensus across all replicates of all models
 head(p_df$General_consensus)
-#>         median       range        mean       stdev
-#> 1 0.0006049792 0.006423186 0.001882943 0.002691096
-#> 2 0.0005534909 0.006356342 0.001847258 0.002690840
-#> 3 0.0004186079 0.006163912 0.001737935 0.002664381
-#> 4 0.0002532730 0.005757458 0.001562733 0.002558575
-#> 5 0.0004283544 0.008435158 0.002337815 0.003756587
-#> 6 0.0004274250 0.009165160 0.002539356 0.004130584
+#>       median       mean       stdev      range
+#> 1         NA         NA          NA         NA
+#> 2 0.01398046 0.01408142 0.006798308 0.01621114
+#> 3 0.01479856 0.01542722 0.008135454 0.01938479
+#> 4 0.01794397 0.01957102 0.011505429 0.02680919
+#> 5 0.02250080 0.02516444 0.015569804 0.03571233
+#> 6 0.03278789 0.03639008 0.020915592 0.04871000
 ```
 
   
 
 ## Options for predictions
+
+### General consensus across replicates or across models
+
+When multiple models or replicates are predicted,
+[`predict_selected()`](https://marlonecobos.github.io/kuenm2/reference/predict_selected.md)
+can summarize the overall consensus in two ways via
+`consensus_general_across`:
+
+- **`"replicates"` (default):** Pools predictions across all replicates
+  of all selected models before computing each consensus metric. In this
+  case, dispersion metrics such as `range` and `stdev` reflect overall
+  variability across both replicates and models.
+- **`"models"`:** First summarizes each selected model for a given
+  consensus metric, and then computes that same metric across the
+  resulting model summaries. In this case, dispersion metrics such as
+  `range` and `stdev` reflect overall variability across models.
+
+For example, when `consensus_general_across = "models"`, the function
+computes the mean/median/range/stdev across replicates for each selected
+model, and then takes the mean/median/range/stdev across those metrics.
+
+In theory, the choice between pooling across replicates or summarizing
+across models has less impact on central tendency metrics such as the
+mean, while having a stronger effect on dispersion metrics like standard
+deviation and range.
+
+``` r
+
+# Compute general consensus across all replicates (default behavior)
+p_across_replicates <- predict_selected(models = fitted_model_maxnet,
+                                        new_variables = var,
+                                        consensus_general_across = "replicates",
+                                        progress_bar = FALSE)
+
+# Compute general consensus across model-level summaries
+p_across_models <- predict_selected(models = fitted_model_maxnet,
+                                    new_variables = var,
+                                    consensus_general_across = "models",
+                                    progress_bar = FALSE)
+
+# Compute pairwise differences for each consensus metric (replicates minus models)
+p_difference <- lapply(names(p_across_models$General_consensus), function(x) {
+  rx <- c(p_across_replicates$General_consensus[[x]],
+          p_across_models$General_consensus[[x]])
+  terra::diff(rx)
+})
+
+# Combine into a single SpatRaster and plot differences across metrics
+p_difference <- terra::rast(p_difference)
+terra::plot(p_difference,
+            main = paste("Difference:",
+                         names(p_across_models$General_consensus)))
+```
+
+![](model_predictions_files/figure-html/unnamed-chunk-3-1.png)
 
 ### Output type
 
@@ -377,12 +440,12 @@ terra::plot(p_raw$General_consensus$mean, main = "Raw", zlim = c(0, 1))
 By default, predictions are performed with free extrapolation
 (`extrapolation_type = "E"`). This can be problematic when the peak of
 suitability occurs at the extremes of a variable’s range. For example,
-let’s examine the response curve of the Maxnet model for `bio_7`
-(Temperature Annual Range):
+let’s examine the response curve of the Maxnet model for `bio_1` (Annual
+Mean Temperature):
 
 ``` r
 
-response_curve(models = fitted_model_maxnet, variable = "bio_7", 
+response_curve(models = fitted_model_maxnet, variable = "bio_1", 
                extrapolation_factor = 1)
 ```
 
@@ -392,45 +455,58 @@ response_curve(models = fitted_model_maxnet, variable = "bio_7",
 
 Note that higher suitability occurs at low values of the temperature
 range. However, the lower limit of the calibration data used to fit the
-models (dashed line) is at 15.7ºC. The premise that suitability will
-increase and stabilize at lower values of `bio_7` is an extrapolation of
-the model (the area to the left of the dashed line). It’s possible that
-suitability decreases at extremely low values, but training data is
-insufficient for the model to predict this.
+models (dashed line) is at 13.1ºC. The assumption that suitability will
+remain stable and then decrease at lower values of `bio_1` is based on
+model extrapolation (the area to the left of the dashed line).
+Suitability may decrease only at extremely low values, but the training
+data are insufficient for the model to reliably predict this pattern.
 
 One way to address this is by clamping the variables. This means that
 all prediction values outside the training range (both below the lower
 value and above the upper value) are set to the prediction values found
 at the limits of the range. For example, in the calibration data for the
-Maxnet models, the lower and upper limits for `bio_7` are 15.7ºC and
-23.3ºC, respectively:
+Maxnet models, the lower and upper limits for `bio_1` are 13.1ºC and
+25.5ºC, respectively:
 
 ``` r
 
-range(fitted_model_maxnet$calibration_data$bio_7)
-#> [1] 15.71120 23.30475
+range(fitted_model_maxnet$calibration_data$bio_1)
+#> [1] 13.14854 25.50059
 ```
 
   
 
 To observe the effect of clamping this variable, let’s create a
-hypothetical scenario where `bio_7` has very low values:
+hypothetical scenario where `bio_1` has very low values:
 
 ``` r
 
-# From bio_7, reduce values
-new_bio7 <- var$bio_7 - 3
+# From bio_1, reduce values
+new_bio1 <- var$bio_1 - 5
 
 # Create new scenario
 new_var <- var
 
-# Replace bio_7 with new_bio7 in this scenario
-new_var$bio_7 <- new_bio7
+# Replace bio_1 with new_bio7 in this scenario
+new_var$bio_1 <- new_bio1
 
 # Plot the differences
 par(mfrow = c(1, 2))
-terra::plot(var$bio_7, main = "Original bio_7", range = c(5, 25))
-terra::plot(new_var$bio_7, main = "New bio_7", range = c(5, 25))
+brks <- seq(8, 26, by = 2)
+
+terra::plot(
+  var$bio_1,
+  main = "Original bio_1",
+  type = "interval",
+  breaks = brks
+)
+
+terra::plot(
+  new_var$bio_1,
+  main = "New bio_1",
+  type = "interval",
+  breaks = brks
+)
 ```
 
 ![](model_predictions_files/figure-html/create%20scenario-1.png)
@@ -467,15 +543,15 @@ terra::plot(p_free_extrapolation$General_consensus$mean,
 terra::plot(p_clamping$General_consensus$mean, main = "Clamping",
              zlim = c(0, 1))
 terra::plot(p_difference, main = "Difference")
-terra::plot(new_bio7, main = "Hypothetical bio_7", type = "interval")
+terra::plot(new_bio1, main = "Hypothetical bio_1", type = "interval")
 ```
 
-![](model_predictions_files/figure-html/unnamed-chunk-3-1.png)
+![](model_predictions_files/figure-html/unnamed-chunk-4-1.png)
 
   
 
 Note that when we clamp the variables, regions with extremely low values
-of (the hypothetical) `bio_7` exhibit lower predicted suitability values
+of (the hypothetical) `bio_1` exhibit lower predicted suitability values
 compared to when free extrapolation is allowed.
 
 By default, when `extrapolation_type = "EC"` is set, all variables are
@@ -506,7 +582,7 @@ terra::plot(p_clamping$General_consensus$mean, main = "Clamping",
             zlim = c(0, 1))
 terra::plot(p_no_extrapolation$General_consensus$mean, main = "No extrapolation",
             zlim = c(0, 1))
-terra::plot(new_bio7, main = "Hypothetical bio_7", type = "interval")
+terra::plot(new_bio1, main = "Hypothetical bio_1", type = "interval")
 ```
 
 ![](model_predictions_files/figure-html/no%20extrapolation-1.png)
@@ -515,9 +591,9 @@ terra::plot(new_bio7, main = "Hypothetical bio_7", type = "interval")
 
 In this example, a large portion of the predicted area shows zero
 suitability. This is because, in this hypothetical scenario, much of the
-region has `bio_7` values lower than those in the training data, which
-has a minimum of 15ºC. Suitability values greater than zero are only in
-areas where `bio_7` falls within the training range.
+region has temperature (bio_1) values lower than those in the training
+data, which has a minimum of 13.1ºC. Suitability values greater than
+zero are only in areas where `bio_1` falls within the training range.
 
 By default, when `extrapolation_type = "NE"` is set, all variables are
 considered for this process. You can specify a subset of variables to be
@@ -564,18 +640,18 @@ thresholds for the general consensus:
 # For maxnet
 fitted_model_maxnet$thresholds$consensus
 #> $mean
-#> [1] 0.3095083
+#> [1] 0.3384239
 #> 
 #> $median
-#> [1] 0.259534
+#> [1] 0.3355752
 
 # For glm
 fitted_model_glm$thresholds$consensus
 #> $mean
-#> [1] 0.1204713
+#> [1] 0.1538282
 #> 
 #> $median
-#> [1] 0.1204713
+#> [1] 0.1562745
 ```
 
   
@@ -590,7 +666,7 @@ thr_mean_glm <- fitted_model_glm$thresholds$consensus$mean  # glm
 
 # Binarize models
 mean_maxnet_bin <- (p_maxnet$General_consensus$mean >= thr_mean_maxnet) * 1
-mean_glm_bin <- (p_glm$General_consensus >= thr_mean_glm) * 1
+mean_glm_bin <- (p_glm$General_consensus$mean >= thr_mean_glm) * 1
 
 # Compare results
 par(mfrow = c(1, 2))  # Set grid to plot
@@ -663,12 +739,7 @@ representing future climatic conditions:
 future_var <- terra::rast(system.file("extdata",
                                       "wc2.1_10m_bioc_ACCESS-CM2_ssp585_2081-2100.tif",
                                       package = "kuenm2"))
-
-# Plot future layers
-terra::plot(future_var)
 ```
-
-![](model_predictions_files/figure-html/import%20var%20future-1.png)
 
   
 
@@ -707,7 +778,7 @@ terra::plot(c(p_maxnet$General_consensus$mean,
             main = c("Present", "Future (SSP 585, 2081-2100)"))
 ```
 
-![](model_predictions_files/figure-html/unnamed-chunk-5-1.png)
+![](model_predictions_files/figure-html/unnamed-chunk-6-1.png)
 
   
 

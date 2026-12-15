@@ -58,8 +58,8 @@ prepare_projection(models = NULL, variable_names = NULL, present_dir = NULL,
 - future_period:
 
   (character) names of the subfolders within `future_dir`, representing
-  specific time periods (e.g., '2041-2060' or '2081-2100'). Default is
-  NULL.
+  specific time periods (e.g., c('2041-2060','2081-2100') or 'LGM').
+  Default is NULL.
 
 - future_pscen:
 
@@ -153,27 +153,14 @@ organize_future_worldclim(input_dir = in_dir,
                           static_variables = var$SoilType, mask = NULL,
                           overwrite = TRUE)
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |=========                                                             |  12%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |==========================                                            |  38%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |============================================                          |  62%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |=============================================================         |  88%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++++++++++++                                     | 25% ~00s          
+  |+++++++++++++++++++++++++                         | 50% ~00s          
+  |++++++++++++++++++++++++++++++++++++++            | 75% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Variables successfully organized in directory:
-#> /tmp/RtmpjzqES7/Future_raw
+#> /tmp/Rtmp84YyR0/Future_raw
 
 # Prepare projections using fitted models to check variables
 pr <- prepare_projection(models = fitted_model_maxnet,
@@ -182,7 +169,7 @@ pr <- prepare_projection(models = fitted_model_maxnet,
                          past_period = NULL,
                          past_gcm = NULL,
                          future_dir = out_dir_future,
-                         future_period = c("2041-2060", "2081-2100"),
+                         future_period = c("2081-2100"),
                          future_pscen = c("ssp126", "ssp585"),
                          future_gcm = c("ACCESS-CM2", "MIROC6"),
                          write_file = FALSE,
@@ -193,11 +180,11 @@ pr
 #> =============================
 #> Variables prepared to project models for Present and Future 
 #> Future projections contain the following periods, scenarios and GCMs:
-#>   - Periods: 2041-2060 | 2081-2100 
+#>   - Periods: 2081-2100 
 #>   - Scenarios: ssp126 | ssp585 
 #>   - GCMs: ACCESS-CM2 | MIROC6 
 #> All variables are located in the following root directory:
-#> /tmp/RtmpjzqES7
+#> /tmp/Rtmp84YyR0
 
 # Prepare projections using variables names
 pr_b <- prepare_projection(models = NULL,
@@ -207,7 +194,7 @@ pr_b <- prepare_projection(models = NULL,
                            past_period = NULL,
                            past_gcm = NULL,
                            future_dir = out_dir_future,
-                           future_period = c("2041-2060", "2081-2100"),
+                           future_period = c("2081-2100"),
                            future_pscen = c("ssp126", "ssp585"),
                            future_gcm = c("ACCESS-CM2", "MIROC6"),
                            write_file = FALSE,
@@ -218,9 +205,9 @@ pr_b
 #> =============================
 #> Variables prepared to project models for Present and Future 
 #> Future projections contain the following periods, scenarios and GCMs:
-#>   - Periods: 2041-2060 | 2081-2100 
+#>   - Periods: 2081-2100 
 #>   - Scenarios: ssp126 | ssp585 
 #>   - GCMs: ACCESS-CM2 | MIROC6 
 #> All variables are located in the following root directory:
-#> /tmp/RtmpjzqES7
+#> /tmp/Rtmp84YyR0
 ```

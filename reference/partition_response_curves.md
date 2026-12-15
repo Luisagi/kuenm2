@@ -10,7 +10,9 @@ records.
 partition_response_curves(calibration_results, modelID, n = 100,
                           averages_from = "pr_bg", col = "darkblue",
                           ylim = NULL, las = 1, parallel = FALSE,
-                          ncores = NULL, ...)
+                          ncores = NULL, progress_bar = FALSE,
+                          progress_type = "timer",
+                          use_lb = FALSE, ...)
 ```
 
 ## Arguments
@@ -61,6 +63,23 @@ partition_response_curves(calibration_results, modelID, n = 100,
   NULL and uses available cores - 1. This is only applicable if
   `parallel = TRUE`.
 
+- progress_bar:
+
+  (logical) whether to display a progress bar during processing. Default
+  is FALSE.
+
+- progress_type:
+
+  (character) type of the progress bar. See
+  [`pbapply::pbtypes()`](https://peter.solymos.org/pbapply/reference/pboptions.html)
+  for available progress bar types depending on operating system.
+  Default is "timer". Only applicable if `progress_bar` is `TRUE`.
+
+- use_lb:
+
+  (logical) whether to use load balancing when running in parallel.
+  Default is FALSE.
+
 - ...:
 
   additional arguments passed to
@@ -99,10 +118,9 @@ showing variability across models (if multiple models are included).
 data(calib_results_maxnet, package = "kuenm2")
 
 # Options of models that can be tested
-calib_results_maxnet$selected_models$ID
-#> [1] 192 219
+model_id <- calib_results_maxnet$selected_models$ID[1]
 
 # Response curves
 partition_response_curves(calibration_results = calib_results_maxnet,
-                          modelID = 192)
+                          modelID = model_id)
 ```

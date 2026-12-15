@@ -13,7 +13,8 @@ select_models(calibration_results = NULL, candidate_models = NULL, data = NULL,
               remove_concave = FALSE, omission_rate = NULL,
               allow_tolerance = TRUE, tolerance = 0.01,
               significance = 0.05, delta_aic = 2, parallel = FALSE,
-              ncores = NULL, progress_bar = FALSE,verbose = TRUE)
+              ncores = NULL, progress_bar = FALSE, progress_type = "timer",
+              use_lb = FALSE, verbose = TRUE)
 ```
 
 ## Arguments
@@ -117,6 +118,18 @@ select_models(calibration_results = NULL, candidate_models = NULL, data = NULL,
   (logical) whether to display a progress bar during processing. Default
   is TRUE.
 
+- progress_type:
+
+  (character) type of the progress bar. See
+  [`pbapply::pbtypes()`](https://peter.solymos.org/pbapply/reference/pboptions.html)
+  for available progress bar types depending on operating system.
+  Default is "timer".
+
+- use_lb:
+
+  (logical) whether to use load balancing when running in parallel.
+  Default is FALSE.
+
 - verbose:
 
   (logical) whether to display messages during processing. Default is
@@ -151,12 +164,12 @@ data(calib_results_glm, package = "kuenm2")
 new_best_model <- select_models(calibration_results = calib_results_glm,
                                 algorithm = "glm", compute_proc = TRUE,
                                 omission_rate = 10)  # Omission error of 10
-#> Selecting best among 122 models.
+#> Selecting best among 12 models.
 #> Calculating pROC...
 #> 
-#> Filtering 122 models.
+#> Filtering 12 models.
 #> Removing 0 model(s) because they failed to fit.
-#> 21 model(s) were selected with omission rate below 10%.
+#> 4 model(s) were selected with omission rate below 10%.
 #> Selecting 1 final model(s) with delta AIC <2.
 #> Validating pROC of selected models...
 #> 
@@ -164,7 +177,7 @@ new_best_model <- select_models(calibration_results = calib_results_glm,
 
 # Compare with best models selected previously
 calib_results_glm$summary$Selected  # Model 86 selected
-#> [1] 85
+#> [1] 1
 new_best_model$summary$Selected  # Models 64, 73 and 86 selected
-#> [1] 85
+#> [1] 11
 ```

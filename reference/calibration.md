@@ -10,14 +10,28 @@ omission rate, and AIC values.
 ## Usage
 
 ``` r
-calibration(data, error_considered, remove_concave = FALSE,
-            proc_for_all = FALSE, omission_rate = NULL, delta_aic = 2,
-            allow_tolerance = TRUE, tolerance = 0.01,
-            addsamplestobackground = TRUE, use_weights = NULL,
-            write_summary = FALSE, output_directory = NULL,
-            skip_existing_models = FALSE, return_all_results = TRUE,
-            parallel = FALSE, ncores = NULL, progress_bar = TRUE,
-            verbose = TRUE)
+calibration(
+  data,
+  error_considered,
+  remove_concave = FALSE,
+  proc_for_all = FALSE,
+  omission_rate = NULL,
+  delta_aic = 2,
+  allow_tolerance = TRUE,
+  tolerance = 0.01,
+  addsamplestobackground = TRUE,
+  use_weights = NULL,
+  write_summary = FALSE,
+  output_directory = NULL,
+  skip_existing_models = FALSE,
+  return_all_results = TRUE,
+  parallel = FALSE,
+  ncores = NULL,
+  progress_bar = TRUE,
+  progress_type = "timer",
+  use_lb = FALSE,
+  verbose = TRUE
+)
 ```
 
 ## Arguments
@@ -51,7 +65,7 @@ calibration(data, error_considered, remove_concave = FALSE,
 
   (numeric) values from 0 - 100, the maximum omission rate a candidate
   model can have to be considered as a potentially selected model. The
-  default, NULL, uses the value in `error_considered`. If more that one
+  default, NULL, uses the value in `error_considered`. If more than one
   value is used in `error_considered`, `omission_rate` must be defined.
 
 - delta_aic:
@@ -124,6 +138,18 @@ calibration(data, error_considered, remove_concave = FALSE,
 
   (logical) whether to display a progress bar during processing. Default
   is TRUE.
+
+- progress_type:
+
+  (character) type of the progress bar. See
+  [`pbapply::pbtypes()`](https://peter.solymos.org/pbapply/reference/pboptions.html)
+  for available progress bar types depending on operating system.
+  Default is "timer".
+
+- use_lb:
+
+  (logical) whether to use load balancing when running in parallel.
+  Default is FALSE.
 
 - verbose:
 
@@ -218,7 +244,7 @@ sp_swd <- prepare_data(algorithm = "maxnet", occ = occ_data,
                        x = "x", y = "y",
                        raster_variables = var,
                        species = occ_data[1, 1],
-                       n_background = 100,
+                       n_background = 50,
                        features = c("l", "lq"),
                        r_multiplier = 1,
                        partition_method = "kfolds")
@@ -226,52 +252,29 @@ sp_swd <- prepare_data(algorithm = "maxnet", occ = occ_data,
 m <- calibration(data = sp_swd, error_considered = 10)
 #> Task 1/1: fitting and evaluating models:
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |===                                                                   |   5%
-  |                                                                            
-  |======                                                                |   9%
-  |                                                                            
-  |==========                                                            |  14%
-  |                                                                            
-  |=============                                                         |  18%
-  |                                                                            
-  |================                                                      |  23%
-  |                                                                            
-  |===================                                                   |  27%
-  |                                                                            
-  |======================                                                |  32%
-  |                                                                            
-  |=========================                                             |  36%
-  |                                                                            
-  |=============================                                         |  41%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |=========================================                             |  59%
-  |                                                                            
-  |=============================================                         |  64%
-  |                                                                            
-  |================================================                      |  68%
-  |                                                                            
-  |===================================================                   |  73%
-  |                                                                            
-  |======================================================                |  77%
-  |                                                                            
-  |=========================================================             |  82%
-  |                                                                            
-  |============================================================          |  86%
-  |                                                                            
-  |================================================================      |  91%
-  |                                                                            
-  |===================================================================   |  95%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++                                               | 5 % ~03s          
+  |+++++                                             | 9 % ~02s          
+  |+++++++                                           | 14% ~01s          
+  |++++++++++                                        | 18% ~01s          
+  |++++++++++++                                      | 23% ~02s          
+  |++++++++++++++                                    | 27% ~02s          
+  |++++++++++++++++                                  | 32% ~02s          
+  |+++++++++++++++++++                               | 36% ~01s          
+  |+++++++++++++++++++++                             | 41% ~01s          
+  |+++++++++++++++++++++++                           | 45% ~01s          
+  |+++++++++++++++++++++++++                         | 50% ~01s          
+  |++++++++++++++++++++++++++++                      | 55% ~01s          
+  |++++++++++++++++++++++++++++++                    | 59% ~01s          
+  |++++++++++++++++++++++++++++++++                  | 64% ~01s          
+  |+++++++++++++++++++++++++++++++++++               | 68% ~00s          
+  |+++++++++++++++++++++++++++++++++++++             | 73% ~00s          
+  |+++++++++++++++++++++++++++++++++++++++           | 77% ~00s          
+  |+++++++++++++++++++++++++++++++++++++++++         | 82% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++      | 86% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++    | 91% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++  | 95% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=01s  
 #> 
 #> 
 #> Model selection step:
@@ -280,128 +283,39 @@ m <- calibration(data = sp_swd, error_considered = 10)
 #> 
 #> Filtering 22 models.
 #> Removing 0 model(s) because they failed to fit.
-#> 7 model(s) were selected with omission rate below 10%.
-#> Selecting 1 final model(s) with delta AIC <2.
+#> 3 model(s) were selected with omission rate below 10%.
+#> Selecting 3 final model(s) with delta AIC <2.
 #> Validating pROC of selected models...
 #> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |======================================================================| 100%
+  |                                                  | 0 % ~calculating  
+  |+++++++++++++++++                                 | 33% ~00s          
+  |++++++++++++++++++++++++++++++++++                | 67% ~00s          
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> All selected models have significant pROC values.
 m
 #> calibration_results object summary (maxnet)
 #> =============================================================
-#> Species: Myrcia hatschbachii 
+#> Species: Araucaria angustifolia 
 #> Number of candidate models: 22 
 #>   - Models removed because they failed to fit: 0 
 #>   - Models identified with concave curves: 0 
 #>   - Model with concave curves not removed 
 #>   - Models removed with non-significant values of pROC: 0 
-#>   - Models removed with omission error > 10%: 15 
-#>   - Models removed with delta AIC > 2: 6 
-#> Selected models: 1 
+#>   - Models removed with omission error > 10%: 19 
+#>   - Models removed with delta AIC > 2: 0 
+#> Selected models: 3 
 #>   - Up to 5 printed here:
-#>   ID                   Formulas Features R_multiplier pval_pROC_at_10.mean
-#> 8  8 ~bio_1 + bio_7 + bio_15 -1        l            1                    0
-#>   Omission_rate_at_10.mean dAIC Parameters
-#> 8                   0.0978    0          3
-
-# Prepare data for glm model
-sp_swd_glm <- prepare_data(algorithm = "glm", occ = occ_data,
-                           x = "x", y = "y",
-                           raster_variables = var,
-                           species = occ_data[1, 1],
-                           n_background = 100,
-                           features = c("l", "lq"),
-                           partition_method = "kfolds")
-m_glm <- calibration(data = sp_swd_glm, error_considered = 10)
-#> Task 1/1: fitting and evaluating models:
-#> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |===                                                                   |   5%
-  |                                                                            
-  |======                                                                |   9%
-  |                                                                            
-  |==========                                                            |  14%
-  |                                                                            
-  |=============                                                         |  18%
-  |                                                                            
-  |================                                                      |  23%
-  |                                                                            
-  |===================                                                   |  27%
-  |                                                                            
-  |======================                                                |  32%
-  |                                                                            
-  |=========================                                             |  36%
-  |                                                                            
-  |=============================                                         |  41%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |=========================================                             |  59%
-  |                                                                            
-  |=============================================                         |  64%
-  |                                                                            
-  |================================================                      |  68%
-  |                                                                            
-  |===================================================                   |  73%
-  |                                                                            
-  |======================================================                |  77%
-  |                                                                            
-  |=========================================================             |  82%
-  |                                                                            
-  |============================================================          |  86%
-  |                                                                            
-  |================================================================      |  91%
-  |                                                                            
-  |===================================================================   |  95%
-  |                                                                            
-  |======================================================================| 100%
-#> 
-#> 
-#> Model selection step:
-#> Selecting best among 22 models.
-#> Calculating pROC...
-#> 
-#> Filtering 22 models.
-#> Removing 0 model(s) because they failed to fit.
-#> 13 model(s) were selected with omission rate below 10%.
-#> Selecting 2 final model(s) with delta AIC <2.
-#> Validating pROC of selected models...
-#> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================================================| 100%
-#> 
-#> All selected models have significant pROC values.
-m_glm
-#> calibration_results object summary (glm)
-#> =============================================================
-#> Species: Myrcia hatschbachii 
-#> Number of candidate models: 22 
-#>   - Models removed because they failed to fit: 0 
-#>   - Models identified with concave curves: 1 
-#>   - Model with concave curves not removed 
-#>   - Models removed with non-significant values of pROC: 0 
-#>   - Models removed with omission error > 10%: 9 
-#>   - Models removed with delta AIC > 2: 11 
-#> Selected models: 2 
-#>   - Up to 5 printed here:
-#>    ID                                                        Formulas Features
-#> 12 12                        ~bio_1 + bio_7 + I(bio_1^2) + I(bio_7^2)       lq
-#> 18 18 ~bio_1 + bio_7 + bio_12 + I(bio_1^2) + I(bio_7^2) + I(bio_12^2)       lq
-#>    pval_pROC_at_10.mean Omission_rate_at_10.mean       dAIC Parameters
-#> 12                    0                   0.0962 0.02361168          4
-#> 18                    0                   0.0769 0.00000000          6
+#>    ID                                                           Formulas
+#> 1   1                                                  ~bio_1 + bio_7 -1
+#> 12 12                        ~bio_1 + bio_7 + I(bio_1^2) + I(bio_7^2) -1
+#> 19 19 ~bio_1 + bio_7 + bio_15 + I(bio_1^2) + I(bio_7^2) + I(bio_15^2) -1
+#>    Features R_multiplier pval_pROC_at_10.mean Omission_rate_at_10.mean     dAIC
+#> 1         l            1                    0                   0.0937 1.644865
+#> 12       lq            1                    0                   0.0963 0.000000
+#> 19       lq            1                    0                   0.0963 1.934427
+#>    Parameters
+#> 1           2
+#> 12          2
+#> 19          3
 ```
