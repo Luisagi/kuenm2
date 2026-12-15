@@ -223,7 +223,7 @@ organize_future_worldclim(input_dir = in_dir, output_dir = out_dir_future,
   |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 #> 
 #> Variables successfully organized in directory:
-#> /tmp/Rtmp84YyR0/Future_raw4
+#> /tmp/Rtmp97Rr8m/Future_raw4
 
 # Step 3: Prepare data to run multiple projections
 ## An example with maxnet models
@@ -249,11 +249,11 @@ kmop <- projection_mop(data = fitted_model_maxnet, projection_data = pr,
                        out_dir = out_dir, type = "detailed")
 #> 
   |                                                  | 0 % ~calculating  
-  |++++++++++                                        | 20% ~01s          
-  |++++++++++++++++++++                              | 40% ~01s          
+  |++++++++++                                        | 20% ~00s          
+  |++++++++++++++++++++                              | 40% ~00s          
   |++++++++++++++++++++++++++++++                    | 60% ~00s          
   |++++++++++++++++++++++++++++++++++++++++          | 80% ~00s          
-  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=01s  
+  |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  
 
 # Import one of the mop results
 mop_simple <- import_results(projection = kmop, mop_types = "simple")
